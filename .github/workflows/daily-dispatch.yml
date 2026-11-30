@@ -32,13 +32,22 @@ jobs:
             );
 
             // 3. 각 대상 리포지토리에 'daily' 라벨을 달아 이슈 생성
+            const failedRepos = [];
             for (const repo of targetRepos) {
-              await github.rest.issues.create({
-                owner: org,
-                repo: repo.name,
-                title: `[Daily] ${today} 일일 업무 공유`,
-                body: `@조직명/팀슬러그 오늘의 데일리를 댓글로 작성해 주세요.\n\n- **어제 한 일:** \n- **오늘 할 일:** \n- **이슈 / 블로커:** `,
-                labels: ['daily']
-              });
-              console.log(`Created daily issue in ${repo.name}`);
+              try {
+                await github.rest.issues.create({
+                  owner: org,
+                  repo: repo.name,
+                  title: `[Daily] ${today} 일일 업무 공유`,
+                  body: `@조직명/팀슬러그 오늘의 데일리를 댓글로 작성해 주세요.\n\n- **어제 한 일:** \n- **오늘 할 일:** \n- **이슈 / 블로커:** `,
+                  labels: ['daily']
+                });
+                console.log(`Created daily issue in ${repo.name}`);
+              } catch (error) {
+                failedRepos.push(repo.name);
+                core.error(`Failed to create daily issue in ${repo.name} (HTTP ${error.status || 'unknown'}): ${error.message}`);
+              }
+            }
+            if (failedRepos.length) {
+              core.setFailed(`Daily issue dispatch failed for: ${failedRepos.join(', ')}. Check DAILY_ISSUE_TOKEN repository access and Issues write permission.`);
             }

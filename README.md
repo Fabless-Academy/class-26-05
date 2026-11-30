@@ -7,6 +7,23 @@ fabless internship 5th class
 
 ## [수업자료](https://github.com/Fabless-Academy/Fabless-internship-materials)
 
+## Daily issue dispatch
+
+The daily dispatch workflow creates issues in non-archived organization repositories
+with the `tc-project` topic. Configure the `DAILY_ISSUE_TOKEN` Actions secret with a
+fine-grained personal access token owned by an account that can create issues in
+every target repository. Select the organization as the resource owner, grant access
+to all target repositories (including newly added ones), and grant **Issues: Read and
+write** and **Metadata: Read** permissions. Obtain organization approval and SSO
+authorization if required. The default `GITHUB_TOKEN` cannot grant access to other
+repositories.
+
+If dispatch fails with `Resource not accessible by personal access token`, check the
+token's repository selection, permissions, organization approval, and the account's
+access to the named repository, then update the secret as needed. The workflow
+continues with the remaining repositories but fails the job if any issue creation
+fails. Re-running it can create duplicate issues in repositories that already succeeded.
+
 ## [google sheet](https://docs.google.com/spreadsheets/d/1wHAPaFE64uvyExWjRZ0yT1cLiGK9Vg58zMKKs73vggk/edit?usp=sharing)
 
 ## G-drive
