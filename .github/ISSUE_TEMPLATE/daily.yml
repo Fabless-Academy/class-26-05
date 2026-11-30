@@ -1,0 +1,31 @@
+name: Daily
+description: 일일 진행 사항을 기록합니다.
+title: "[Daily] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 이름
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: 날짜
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: textarea
+    id: progress
+    attributes:
+      label: 오늘 진행한 것
+    validations:
+      required: true
+  - type: textarea
+    id: pending
+    attributes:
+      label: pending issue
+  - type: textarea
+    id: other
+    attributes:
+      label: 기타
