@@ -2,8 +2,8 @@ name: Dispatch Daily Issues from Template
 
 on:
   schedule:
-    # 평일(월~금) 오후 5시(KST) = UTC 08:00 실행
-    - cron: '0 8 * * 1-5'
+    # 평일(월~금) 오후 5:05(KST) = UTC 08:05 실행
+    - cron: '5 8 * * 1-5'
   workflow_dispatch: # 수동 즉시 실행 테스트 버튼
 
 jobs:
