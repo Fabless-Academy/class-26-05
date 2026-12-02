@@ -6,6 +6,10 @@ on:
     - cron: '0 8 * * 1-5'
   workflow_dispatch: # 수동 즉시 실행 테스트 버튼
 
+concurrency:
+  group: daily-issue-dispatch
+  cancel-in-progress: false
+
 jobs:
   dispatch-daily:
     runs-on: ubuntu-latest
@@ -32,20 +36,38 @@ jobs:
             );
 
             // 3. 각 대상 리포지토리에 'daily' 라벨을 달아 이슈 생성
+            const title = `[Daily] ${today} 일일 업무 공유`;
             const failedRepos = [];
             for (const repo of targetRepos) {
               try {
+                let dailyIssueExists = false;
+                for await (const { data: issues } of github.paginate.iterator(github.rest.issues.listForRepo, {
+                  owner: org,
+                  repo: repo.name,
+                  state: 'all',
+                  per_page: 100
+                })) {
+                  if (issues.some(issue => !issue.pull_request && issue.title === title)) {
+                    dailyIssueExists = true;
+                    break;
+                  }
+                }
+                if (dailyIssueExists) {
+                  console.log(`Daily issue already exists in ${repo.name}`);
+                  continue;
+                }
+
                 await github.rest.issues.create({
                   owner: org,
                   repo: repo.name,
-                  title: `[Daily] ${today} 일일 업무 공유`,
+                  title,
                   body: `@조직명/팀슬러그 오늘의 데일리를 댓글로 작성해 주세요.\n\n- **어제 한 일:** \n- **오늘 할 일:** \n- **이슈 / 블로커:** `,
                   labels: ['daily']
                 });
                 console.log(`Created daily issue in ${repo.name}`);
               } catch (error) {
                 failedRepos.push(repo.name);
-                core.error(`Failed to create daily issue in ${repo.name} (HTTP ${error.status || 'unknown'}): ${error.message}`);
+                core.error(`Failed to dispatch daily issue in ${repo.name} (HTTP ${error.status || 'unknown'}): ${error.message}`);
               }
             }
             if (failedRepos.length) {
