@@ -21,8 +21,10 @@ repositories.
 If dispatch fails with `Resource not accessible by personal access token`, check the
 token's repository selection, permissions, organization approval, and the account's
 access to the named repository, then update the secret as needed. The workflow
-continues with the remaining repositories but fails the job if any issue creation
-fails. Re-running it can create duplicate issues in repositories that already succeeded.
+continues with the remaining repositories but fails the job if any issue lookup or creation
+fails. A rerun checks each target for an existing issue with the exact daily title
+for the current Korea Standard Time date, including closed issues, and skips
+creation when it finds one.
 
 ## [google sheet](https://docs.google.com/spreadsheets/d/1wHAPaFE64uvyExWjRZ0yT1cLiGK9Vg58zMKKs73vggk/edit?usp=sharing)
 
