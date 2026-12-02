@@ -43,6 +43,12 @@ jobs:
             const targetTopic = 'tc-project';
             const teamMention = '@Fabless-Academy/class-26-05'; // 실제 팀 멘션으로 수정
             const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const endDate = '2026-12-01'; // 이 날짜까지 한국 시간 기준으로 이슈 생성
+
+            if (today > endDate) {
+              core.notice(`Skipping ${targetTopic}: issue creation ended on ${endDate} (KST).`);
+              return;
+            }
 
             // 1. daily.yaml 파일 로드 및 파싱 (파일명이 daily.yml인 경우 경로 수정)
             const templateContent = fs.readFileSync('.github/ISSUE_TEMPLATE/daily.yml', 'utf8');
