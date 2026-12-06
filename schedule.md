@@ -1,5 +1,95 @@
 # Schedule plan
 
+<!-- ## Nextchip 강의
+
+### Mentoring 진행
+- 일시 : 2026.11.04(수) 14:00~17:00
+- 장소 : 픽셀플러스 4층 대강당
+           (성남시 수정구 금토로 40번길 30)
+- 방문자 : 넥스트칩 SW개발2팀 조혜성 전임님
+- 목적 : APACHE6 보드 활용 실습간 SW 기술 조언 및 실무 관련 멘토링
+
+### 12/8
+* 발표
+
+### 12/11 ~ 12/17
+
+* Team Project 진행
+
+### 7'th day: 12/11, 8h
+
+* POSIX semaphore 
+  * POSIX sem 기본
+  * 실습: 빵 공장
+* Project 진행: [**6h**]()
+
+### 6'th day: 12/10, 8h
+
+* IPC: Shared Memory
+* Thread
+  * Thread 기본 강의 및 실습
+  * Mutex 실습
+* Project: 세부 계획 [**2h**]()
+
+### 5'th day: 12/9, 8h
+
+* IPC: Pipe
+  * pipe 기본 개념
+  * pip 활용 실습
+* IPC: Synchronization
+  * Semaphore 기본
+  * semaphore 활용 실습
+* Project 주제 선정
+
+### 4'th day: 12/8, 8h
+
+* High-level file handling
+* Process
+  * 기본 개념
+  * Virtual memory vs. Physical Memory
+  * Page table & MMU
+  * Process status
+  * 생성 방법
+  * mgrep 실습
+* Signal
+  * 기본 개념 및 종류
+  * signal 정의: signal handdler
+  * kill 명령 -> kill function
+
+### 3'rd day: 12/7, 8h
+
+* `makefile` basic
+* Library
+  * static vs. shared
+  * 실습
+* Apache6 SD image build
+  * Boot log review
+  * nfs mount
+* Low-level file handdling 
+  * copy_block 실습
+* Apache6 Intro
+--- -->
+
+### 2'nd day: 12/4, 8h
+
+* Linux 기본
+  * Basic Command: from cat to end
+  * vi editor
+* Shell script
+  * basic:
+  * export: env vs. local
+* Nextchip board bring up
+  * Board bring up
+
+### 1'st day: 12/3, 4h
+
+* Nextchip 개발 환경 setup
+  * VirtualBox install
+  * Ubuntu 20.04
+* Apache6 SDK setup
+  * GNU tool chain  
+* Build Image
+
 ## Telechips 강의
 
 ### 8'th day: 11/28, 8h
@@ -93,92 +183,3 @@
 * github setup
 * shell
 
-<!-- ## Nextchip 강의
-
-### Mentoring 진행
-- 일시 : 2026.11.04(수) 14:00~17:00
-- 장소 : 픽셀플러스 4층 대강당
-           (성남시 수정구 금토로 40번길 30)
-- 방문자 : 넥스트칩 SW개발2팀 조혜성 전임님
-- 목적 : APACHE6 보드 활용 실습간 SW 기술 조언 및 실무 관련 멘토링
-
-### 11/4 ~ 11/10
-
-* Team Project 진행
-
-### 7'th day: 11/3, 8h
-
-* POSIX semaphore 
-  * POSIX sem 기본
-  * 실습: 빵 공장
-* Project 진행: [**6h**]()
-
-### 6'th day: 11/2, 8h
-
-* IPC: Shared Memory
-* Thread
-  * Thread 기본 강의 및 실습
-  * Mutex 실습
-* Project: 세부 계획 [**2h**]()
-
-### 5'th day: 10/30, 8h
-
-* IPC: Pipe
-  * pipe 기본 개념
-  * pip 활용 실습
-* IPC: Synchronization
-  * Semaphore 기본
-  * semaphore 활용 실습
-* Project 주제 선정
-
-### 4'th day: 10/29, 8h
-
-* High-level file handling
-* Process
-  * 기본 개념
-  * Virtual memory vs. Physical Memory
-  * Page table & MMU
-  * Process status
-  * 생성 방법
-  * mgrep 실습
-* Signal
-  * 기본 개념 및 종류
-  * signal 정의: signal handdler
-  * kill 명령 -> kill function
-
-### 3'rd day: 10/28, 8h
-
-* `makefile` basic
-* Library
-  * static vs. shared
-  * 실습
-* Apache6 SD image build
-  * Boot log review
-  * nfs mount
-* Low-level file handdling 
-  * copy_block 실습
-
-### 2'nd day: 10/27, 8h
-
-* Linux 기본
-  * Basic Command: from cat to end
-  * vi editor
-* Shell script
-  * basic: `#!`
-  * export: env vs. local
-* Nextchip board bring up
-  * Apache6 Intro
-  * Board bring up
-* Apache6 SDK setup
-  * GNU tool chain  
-
-### 1'st day: 10/26, 4h
-
-* Nextchip 개발 환경 setup
-  * VirtualBox install
-  * Ubuntu 20.04
-* Linux 기본
-  * Basic Command
-  * vi editor
-
---- -->
