@@ -55,29 +55,29 @@
   * 기본 개념 및 종류
   * signal 정의: signal handdler
   * kill 명령 -> kill function
+--- -->
 
 ### 3'rd day: 12/7, 8h
 
+* Shell script
+  * basic:
+  * export: env vs. local
 * `makefile` basic
 * Library
   * static vs. shared
   * 실습
-* Apache6 SD image build
-  * Boot log review
-  * nfs mount
 * Low-level file handdling 
   * copy_block 실습
-* Apache6 Intro
---- -->
+* Apache6 board
+  * Apache6 Intro
+  * Boot log review
+  * nfs mount
 
 ### 2'nd day: 12/4, 8h
 
 * Linux 기본
   * Basic Command: from cat to end
   * vi editor
-* Shell script
-  * basic:
-  * export: env vs. local
 * Nextchip board bring up
   * Board bring up
 
