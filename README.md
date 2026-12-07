@@ -1,7 +1,7 @@
 # class-26-05
 fabless internship 5th class
 
-팹리스 점프업 일경험 프로그램 4기
+팹리스 점프업 일경험 프로그램 5기
 
 ## [Schedule](./schedule.md)
 
