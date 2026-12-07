@@ -20,7 +20,7 @@ fabless internship 5th class
 1. [강민석](https://github.com/Fabless-Academy/FI-05-01_KMS)
 2. \- <!-- 2. [김민석](https://github.com/Fabless-Academy/FI-05-02_KMS) -->
 3. \-
-4. [김준우](https://github.com/Fabless-Academy/kimj)
+4. \- <!-- 4. [김준우](https://github.com/Fabless-Academy/kimj) -->
 5. [김진원](https://github.com/Fabless-Academy/FI-05-05_KJW)
 6. [배한성](https://github.com/Fabless-Academy/FI-05-06_BHS)
 7. [성원제](https://github.com/Fabless-Academy/FI-05-07_SWJ)
