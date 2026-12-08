@@ -7,11 +7,6 @@
 - 방문자 : 넥스트칩 SW개발2팀 조혜성 전임님
 - 목적 : APACHE6 보드 활용 실습간 SW 기술 조언 및 실무 관련 멘토링
 
-## 챗봇 계정 (NextChip)
-- 주소 : https://d1rjk295ypsrzw.cloudfront.net
-- 아이디 : 각 학생 성명(ex: 강민석)
-- 초기 비밀번호 : nextchip2026!
-
 ## Nextchip 강의
 
 <!-- 
