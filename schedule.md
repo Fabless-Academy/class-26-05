@@ -26,21 +26,21 @@
 
 ### 6'th day: 12/10, 8h
 
-* IPC: Shared Memory
 * Thread
   * Thread 기본 강의 및 실습
   * Mutex 실습
 * Project: 세부 계획 [**2h**]()
+--- -->
 
 ### 5'th day: 12/9, 8h
 
-* IPC: Pipe
-  * pipe 기본 개념
-  * pip 활용 실습
 * IPC: Synchronization
   * Semaphore 기본
   * semaphore 활용 실습
-* Project 주제 선정
+* IPC: Shared Memory
+* Project 
+  * 팀 구성
+  * 주제 선정
 
 ### 4'th day: 12/8, 8h
 
@@ -56,7 +56,10 @@
   * 기본 개념 및 종류
   * signal 정의: signal handdler
   * kill 명령 -> kill function
---- -->
+* IPC: Pipe
+  * pipe 기본 개념
+  * pipe 활용 실습
+* Project 팀장 선출
 
 ### 3'rd day: 12/7, 8h
 
