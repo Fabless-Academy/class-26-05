@@ -19,6 +19,7 @@ jobs:
             const targetTopic = 'nc-project';
             const projectNumber = 24; // NC-Prj
             const label = 'daily';
+            const excludeAssignees = ['hochaeAidl']; // assign에서 제외할 계정 (강사/관리자)
             const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]; // KST
             const title = `[Daily] ${today}`;
             const body = [
@@ -72,10 +73,20 @@ jobs:
                   await github.rest.issues.createLabel({ owner: org, repo: repo.name, name: label, color: '0E8A16', description: 'Daily scrum' });
                 }
 
+                // 팀원 전원 assign: repo에 직접 추가된 collaborator (관리자 제외, 최대 10명)
+                let assignees = [];
+                try {
+                  const collabs = await github.paginate(github.rest.repos.listCollaborators,
+                    { owner: org, repo: repo.name, affiliation: 'direct' });
+                  assignees = collabs.map(c => c.login).filter(l => !excludeAssignees.includes(l)).slice(0, 10);
+                } catch (e) {
+                  core.warning(`Cannot list collaborators of ${repo.name}: ${e.message}`);
+                }
+
                 const { data: issue } = await github.rest.issues.create({
-                  owner: org, repo: repo.name, title, body, labels: [label],
+                  owner: org, repo: repo.name, title, body, labels: [label], assignees,
                 });
-                core.info(`Created ${issue.html_url}`);
+                core.info(`Created ${issue.html_url} (assignees: ${issue.assignees.map(a => a.login).join(', ') || 'none'})`);
 
                 if (projectId) {
                   try {
