@@ -1,7 +1,7 @@
 # Schedule plan
 
 ## Mentoring 진행
-- 일시 : 2026.12.16(수) 14:00~17:00
+- 일시 : 2026.12.15(화) 14:00~17:00
 - 장소 : 픽셀플러스 4층 대강당
         (성남시 수정구 금토로 40번길 30)
 - 방문자 : 넥스트칩 SW개발2팀 조혜성 전임님
@@ -19,18 +19,19 @@
 
 ### 7'th day: 12/11, 8h
 
-* POSIX semaphore 
-  * POSIX sem 기본
-  * 실습: 빵 공장
 * Project 진행: [**6h**]()
+--- -->
 
 ### 6'th day: 12/10, 8h
 
 * Thread
   * Thread 기본 강의 및 실습
   * Mutex 실습
-* Project: 세부 계획 [**2h**]()
---- -->
+* POSIX semaphore 
+  * POSIX sem 기본
+  * 실습: 빵 공장
+* Project: 세부 계획
+  * Team project Repo 생성
 
 ### 5'th day: 12/9, 8h
 
@@ -38,6 +39,10 @@
   * Semaphore 기본
   * semaphore 활용 실습
 * IPC: Shared Memory
+  * Shared memory 활용 실습
+* Apache6 Application
+  * wayland cam 실습
+  * wayland nn 소개
 * Project 
   * 팀 구성
   * 주제 선정
