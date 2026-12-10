@@ -1,0 +1,94 @@
+name: Dispatch Daily Issues to NC-project Repos
+
+on:
+  schedule:
+    # 평일(월~금) 오후 5:00(KST) = UTC 08:00
+    - cron: '0 8 * * 1-5'
+  workflow_dispatch: # 수동 즉시 실행 버튼
+
+jobs:
+  dispatch-daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create daily issues in nc-project repos
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.DAILY_ISSUE_TOKEN }}
+          script: |
+            const org = context.repo.owner;
+            const targetTopic = 'nc-project';
+            const projectNumber = 24; // NC-Prj
+            const label = 'daily';
+            const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]; // KST
+            const title = `[Daily] ${today}`;
+            const body = [
+              '팀원 각자 아래 양식을 복사해서 **이 issue에 comment로** 작성해 주세요.',
+              '',
+              '```',
+              '### 이름',
+              '- ',
+              '',
+              '### 오늘 한 일',
+              '- ',
+              '',
+              '### Pending issue (막힌 점 / 도움이 필요한 점)',
+              '- ',
+              '',
+              '### 내일 할 일',
+              '- ',
+              '```',
+            ].join('\n');
+
+            // NC-Prj 프로젝트 ID (실패해도 issue 발행은 계속)
+            let projectId = null;
+            try {
+              const r = await github.graphql(
+                `query($org:String!,$n:Int!){organization(login:$org){projectV2(number:$n){id}}}`,
+                { org, n: projectNumber });
+              projectId = r.organization.projectV2.id;
+            } catch (e) {
+              core.warning(`Cannot read project #${projectNumber}: ${e.message}`);
+            }
+
+            const repos = await github.paginate(github.rest.repos.listForOrg, { org, type: 'all' });
+            const targets = repos.filter(r => !r.archived && (r.topics || []).includes(targetTopic));
+            core.info(`Targets: ${targets.map(r => r.name).join(', ')}`);
+
+            let failed = 0;
+            for (const repo of targets) {
+              try {
+                // 오늘 issue가 이미 있으면 건너뜀 (재실행 대비)
+                const open = await github.paginate(github.rest.issues.listForRepo,
+                  { owner: org, repo: repo.name, state: 'all', labels: label, since: `${today}T00:00:00+09:00` });
+                if (open.some(i => i.title === title)) {
+                  core.info(`SKIP ${repo.name}: already exists`);
+                  continue;
+                }
+
+                // daily label 없으면 생성
+                try {
+                  await github.rest.issues.getLabel({ owner: org, repo: repo.name, name: label });
+                } catch {
+                  await github.rest.issues.createLabel({ owner: org, repo: repo.name, name: label, color: '0E8A16', description: 'Daily scrum' });
+                }
+
+                const { data: issue } = await github.rest.issues.create({
+                  owner: org, repo: repo.name, title, body, labels: [label],
+                });
+                core.info(`Created ${issue.html_url}`);
+
+                if (projectId) {
+                  try {
+                    await github.graphql(
+                      `mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`,
+                      { p: projectId, c: issue.node_id });
+                  } catch (e) {
+                    core.warning(`Add to project failed for ${repo.name}: ${e.message}`);
+                  }
+                }
+              } catch (e) {
+                failed++;
+                core.error(`${repo.name}: ${e.message}`);
+              }
+            }
+            if (failed) core.setFailed(`${failed} repo(s) failed`);
