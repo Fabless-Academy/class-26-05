@@ -5,6 +5,11 @@ on:
     # 평일(월~금) 오후 5:00(KST) = UTC 08:00
     - cron: '0 8 * * 1-5'
   workflow_dispatch: # 수동 즉시 실행 버튼
+    inputs:
+      check_only:
+        description: '토큰 권한만 검사 (issue 생성 안 함)'
+        type: boolean
+        default: false
 
 jobs:
   dispatch-daily:
@@ -54,6 +59,25 @@ jobs:
             const repos = await github.paginate(github.rest.repos.listForOrg, { org, type: 'all' });
             const targets = repos.filter(r => !r.archived && (r.topics || []).includes(targetTopic));
             core.info(`Targets: ${targets.map(r => r.name).join(', ')}`);
+
+            // 권한 검사 모드: 토큰이 필요한 권한을 가졌는지만 확인
+            if (context.payload.inputs?.check_only === 'true' || context.payload.inputs?.check_only === true) {
+              let ok = true;
+              if (projectId) core.info(`[OK] Projects: NC-Prj(#${projectNumber}) 읽기 가능`);
+              else { ok = false; core.error('[FAIL] Projects: 프로젝트 읽기 불가 (Organization permissions → Projects 필요)'); }
+              for (const repo of targets) {
+                try {
+                  const c = await github.paginate(github.rest.repos.listCollaborators, { owner: org, repo: repo.name, affiliation: 'direct' });
+                  core.info(`[OK] Collaborators ${repo.name}: ${c.map(x => x.login).join(', ')}`);
+                } catch (e) { ok = false; core.error(`[FAIL] Collaborators ${repo.name}: ${e.message}`); }
+                try {
+                  await github.rest.issues.listForRepo({ owner: org, repo: repo.name, per_page: 1 });
+                  core.info(`[OK] Issues ${repo.name}: 읽기 가능`);
+                } catch (e) { ok = false; core.error(`[FAIL] Issues ${repo.name}: ${e.message}`); }
+              }
+              if (!ok) core.setFailed('권한 검사 실패');
+              return;
+            }
 
             let failed = 0;
             for (const repo of targets) {
