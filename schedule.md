@@ -1,6 +1,6 @@
 # Schedule plan
 
-## Mentoring 진행
+## Mentoring
 - 일시 : 2026.12.15(화) 14:00~17:00
 - 장소 : 픽셀플러스 4층 대강당
         (성남시 수정구 금토로 40번길 30)
@@ -9,21 +9,20 @@
 
 ## Nextchip 강의
 
-<!-- 
 ### 12/8
 * 발표
 
-### 12/11 ~ 12/17
-
+### 12/11 ~ 12/17: 8h/d
 * Team Project 진행
+  * Daily @ 5:00 pm
 
+<!-- 
 ### 7'th day: 12/11, 8h
 
 * Project 진행: [**6h**]()
 --- -->
 
 ### 6'th day: 12/10, 8h
-
 * Thread
   * Thread 기본 강의 및 실습
   * Mutex 실습
@@ -34,7 +33,6 @@
   * Team project Repo 생성
 
 ### 5'th day: 12/9, 8h
-
 * IPC: Synchronization
   * Semaphore 기본
   * semaphore 활용 실습
@@ -48,7 +46,6 @@
   * 주제 선정
 
 ### 4'th day: 12/8, 8h
-
 * High-level file handling
 * Process
   * 기본 개념
@@ -67,7 +64,6 @@
 * Project 팀장 선출
 
 ### 3'rd day: 12/7, 8h
-
 * Shell script
   * basic:
   * export: env vs. local
@@ -83,7 +79,6 @@
   * nfs mount
 
 ### 2'nd day: 12/4, 8h
-
 * Linux 기본
   * Basic Command: from cat to end
   * vi editor
@@ -91,7 +86,6 @@
   * Board bring up
 
 ### 1'st day: 12/3, 4h
-
 * Nextchip 개발 환경 setup
   * VirtualBox install
   * Ubuntu 20.04
@@ -102,7 +96,6 @@
 ## Telechips 강의
 
 ### 8'th day: 11/28, 8h
-
 * Zonal system 통합
   * Object Detection 소개
   * Yolo compile 실습
