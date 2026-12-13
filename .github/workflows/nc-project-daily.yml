@@ -25,8 +25,16 @@ jobs:
             const projectNumber = 24; // NC-Prj
             const label = 'daily';
             const excludeAssignees = ['hochaeAidl']; // assign에서 제외할 계정 (강사/관리자)
-            const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]; // KST
+            const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+            const today = kstNow.toISOString().split('T')[0]; // KST
             const title = `[Daily] ${today}`;
+
+            // 스케줄 실행이 지연되어 KST 기준 주말에 시작되면 발행하지 않음 (수동 실행은 허용)
+            const kstDay = kstNow.getUTCDay(); // 0=일, 6=토 (KST)
+            if (context.eventName === 'schedule' && (kstDay === 0 || kstDay === 6)) {
+              core.notice(`KST ${today}는 주말이므로 daily issue를 발행하지 않습니다.`);
+              return;
+            }
             const body = [
               '팀원 각자 아래 양식을 복사해서 **이 issue에 comment로** 작성해 주세요.',
               '',
