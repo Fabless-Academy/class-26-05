@@ -2,14 +2,24 @@ name: Dispatch Daily Issues to NC-project Repos
 
 on:
   schedule:
-    # 평일(월~금) 오후 5:00(KST) = UTC 08:00
-    - cron: '0 8 * * 1-5'
+    # GitHub 예약 실행은 크게 늦거나 빠질 수 있어서 KST 15:07~17:07 사이에 5번 시도한다.
+    # 처음 성공한 실행이 그날 issue를 만들고, 나머지는 같은 제목이 있으면 건너뛴다.
+    - cron: '7 6 * * 1-5'   # 15:07 KST
+    - cron: '37 6 * * 1-5'  # 15:37 KST
+    - cron: '7 7 * * 1-5'   # 16:07 KST
+    - cron: '37 7 * * 1-5'  # 16:37 KST
+    - cron: '7 8 * * 1-5'   # 17:07 KST
   workflow_dispatch: # 수동 즉시 실행 버튼
     inputs:
       check_only:
         description: '토큰 권한만 검사 (issue 생성 안 함)'
         type: boolean
         default: false
+
+# 여러 예약 실행이 겹쳐도 하나씩 순서대로 실행해서 issue가 두 번 생기지 않게 한다.
+concurrency:
+  group: nc-project-daily
+  cancel-in-progress: false
 
 jobs:
   dispatch-daily:
@@ -33,6 +43,14 @@ jobs:
             const kstDay = kstNow.getUTCDay(); // 0=일, 6=토 (KST)
             if (context.eventName === 'schedule' && (kstDay === 0 || kstDay === 6)) {
               core.notice(`KST ${today}는 주말이므로 daily issue를 발행하지 않습니다.`);
+              return;
+            }
+
+            // 예약 실행이 늦어져 발행 시간대(KST 15:00~23:59)를 벗어나면 건너뜀.
+            // 다음날 오전에 실행되어 엉뚱한 날짜의 issue가 생기는 것을 막는다. (수동 실행은 허용)
+            const kstHour = kstNow.getUTCHours();
+            if (context.eventName === 'schedule' && kstHour < 15) {
+              core.notice(`KST ${today} ${kstHour}시: 발행 시간대(15~24시)가 아니므로 건너뜁니다 (지연된 예약 실행).`);
               return;
             }
             const body = [
