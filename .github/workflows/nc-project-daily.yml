@@ -2,9 +2,24 @@ name: Dispatch Daily Issues to NC-project Repos
 
 on:
   schedule:
-    # 평일(월~금) 오후 5:00(KST) = UTC 08:00
-    - cron: '0 8 * * 1-5'
+    # GitHub 예약 실행은 크게 늦거나 빠질 수 있어서 KST 15:07~17:07 사이에 5번 시도한다.
+    # 처음 성공한 실행이 그날 issue를 만들고, 나머지는 같은 제목이 있으면 건너뛴다.
+    - cron: '7 6 * * 1-5'   # 15:07 KST
+    - cron: '37 6 * * 1-5'  # 15:37 KST
+    - cron: '7 7 * * 1-5'   # 16:07 KST
+    - cron: '37 7 * * 1-5'  # 16:37 KST
+    - cron: '7 8 * * 1-5'   # 17:07 KST
   workflow_dispatch: # 수동 즉시 실행 버튼
+    inputs:
+      check_only:
+        description: '토큰 권한만 검사 (issue 생성 안 함)'
+        type: boolean
+        default: false
+
+# 여러 예약 실행이 겹쳐도 하나씩 순서대로 실행해서 issue가 두 번 생기지 않게 한다.
+concurrency:
+  group: nc-project-daily
+  cancel-in-progress: false
 
 jobs:
   dispatch-daily:
@@ -19,8 +34,32 @@ jobs:
             const targetTopic = 'nc-project';
             const projectNumber = 24; // NC-Prj
             const label = 'daily';
-            const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split('T')[0]; // KST
+            const excludeAssignees = ['hochaeAidl']; // assign에서 제외할 계정 (강사/관리자)
+            const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+            const today = kstNow.toISOString().split('T')[0]; // KST
             const title = `[Daily] ${today}`;
+
+            // 5기 daily 자동 발행은 2026-12-16(수)까지. 12-17부터는 최종 결과 보고서 단계라 예약 실행을 발행하지 않음.
+            const lastDailyDate = '2026-12-16';
+            if (context.eventName === 'schedule' && today > lastDailyDate) {
+              core.notice(`daily 자동 발행은 ${lastDailyDate}에 종료되었습니다 (KST ${today}). 건너뜁니다.`);
+              return;
+            }
+
+            // 스케줄 실행이 지연되어 KST 기준 주말에 시작되면 발행하지 않음 (수동 실행은 허용)
+            const kstDay = kstNow.getUTCDay(); // 0=일, 6=토 (KST)
+            if (context.eventName === 'schedule' && (kstDay === 0 || kstDay === 6)) {
+              core.notice(`KST ${today}는 주말이므로 daily issue를 발행하지 않습니다.`);
+              return;
+            }
+
+            // 예약 실행이 늦어져 발행 시간대(KST 15:00~23:59)를 벗어나면 건너뜀.
+            // 다음날 오전에 실행되어 엉뚱한 날짜의 issue가 생기는 것을 막는다. (수동 실행은 허용)
+            const kstHour = kstNow.getUTCHours();
+            if (context.eventName === 'schedule' && kstHour < 15) {
+              core.notice(`KST ${today} ${kstHour}시: 발행 시간대(15~24시)가 아니므로 건너뜁니다 (지연된 예약 실행).`);
+              return;
+            }
             const body = [
               '팀원 각자 아래 양식을 복사해서 **이 issue에 comment로** 작성해 주세요.',
               '',
@@ -54,6 +93,25 @@ jobs:
             const targets = repos.filter(r => !r.archived && (r.topics || []).includes(targetTopic));
             core.info(`Targets: ${targets.map(r => r.name).join(', ')}`);
 
+            // 권한 검사 모드: 토큰이 필요한 권한을 가졌는지만 확인
+            if (context.payload.inputs?.check_only === 'true' || context.payload.inputs?.check_only === true) {
+              let ok = true;
+              if (projectId) core.info(`[OK] Projects: NC-Prj(#${projectNumber}) 읽기 가능`);
+              else { ok = false; core.error('[FAIL] Projects: 프로젝트 읽기 불가 (Organization permissions → Projects 필요)'); }
+              for (const repo of targets) {
+                try {
+                  const c = await github.paginate(github.rest.repos.listCollaborators, { owner: org, repo: repo.name, affiliation: 'direct' });
+                  core.info(`[OK] Collaborators ${repo.name}: ${c.map(x => x.login).join(', ')}`);
+                } catch (e) { ok = false; core.error(`[FAIL] Collaborators ${repo.name}: ${e.message}`); }
+                try {
+                  await github.rest.issues.listForRepo({ owner: org, repo: repo.name, per_page: 1 });
+                  core.info(`[OK] Issues ${repo.name}: 읽기 가능`);
+                } catch (e) { ok = false; core.error(`[FAIL] Issues ${repo.name}: ${e.message}`); }
+              }
+              if (!ok) core.setFailed('권한 검사 실패');
+              return;
+            }
+
             let failed = 0;
             for (const repo of targets) {
               try {
@@ -72,10 +130,20 @@ jobs:
                   await github.rest.issues.createLabel({ owner: org, repo: repo.name, name: label, color: '0E8A16', description: 'Daily scrum' });
                 }
 
+                // 팀원 전원 assign: repo에 직접 추가된 collaborator (관리자 제외, 최대 10명)
+                let assignees = [];
+                try {
+                  const collabs = await github.paginate(github.rest.repos.listCollaborators,
+                    { owner: org, repo: repo.name, affiliation: 'direct' });
+                  assignees = collabs.map(c => c.login).filter(l => !excludeAssignees.includes(l)).slice(0, 10);
+                } catch (e) {
+                  core.warning(`Cannot list collaborators of ${repo.name}: ${e.message}`);
+                }
+
                 const { data: issue } = await github.rest.issues.create({
-                  owner: org, repo: repo.name, title, body, labels: [label],
+                  owner: org, repo: repo.name, title, body, labels: [label], assignees,
                 });
-                core.info(`Created ${issue.html_url}`);
+                core.info(`Created ${issue.html_url} (assignees: ${issue.assignees.map(a => a.login).join(', ') || 'none'})`);
 
                 if (projectId) {
                   try {
