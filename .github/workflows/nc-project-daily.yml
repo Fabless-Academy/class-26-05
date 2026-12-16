@@ -39,6 +39,13 @@ jobs:
             const today = kstNow.toISOString().split('T')[0]; // KST
             const title = `[Daily] ${today}`;
 
+            // 5기 daily 자동 발행은 2026-12-16(수)까지. 12-17부터는 최종 결과 보고서 단계라 예약 실행을 발행하지 않음.
+            const lastDailyDate = '2026-12-16';
+            if (context.eventName === 'schedule' && today > lastDailyDate) {
+              core.notice(`daily 자동 발행은 ${lastDailyDate}에 종료되었습니다 (KST ${today}). 건너뜁니다.`);
+              return;
+            }
+
             // 스케줄 실행이 지연되어 KST 기준 주말에 시작되면 발행하지 않음 (수동 실행은 허용)
             const kstDay = kstNow.getUTCDay(); // 0=일, 6=토 (KST)
             if (context.eventName === 'schedule' && (kstDay === 0 || kstDay === 6)) {
