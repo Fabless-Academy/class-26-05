@@ -10,17 +10,17 @@
   - 쉬는 시간 없이 진행
 ### 발표 종료 ~ 13:00 : 점심
 ### 13:00 ~ 15:50 : 최종결과물 제출 및 환경 정리
-### 최종결과물: 
+- [project repo 정리 가이드](https://github.com/Fabless-Academy/Fabless-internship-materials/blob/main/docs/Nextchip/nc-project-repo-guide.md)
+
+### 최종결과물: 이름 규칙을 지켜 주세요.
   - `넥스트칩_프로젝트_발표자료_5기_0팀.pptx`
   - `넥스트칩_프로젝트_발표자료_5기_0팀.pdf`
   - `넥스트칩_프로젝트_소개영상_5기_0팀.mp4`
   - `넥스트칩_프로젝트_코드자료_5기_0팀.zip`
 ### 소개영상: 
-  - voice나 caption으로 프로젝트 소개
-  - 5분 이내 분량
+  - voice나 caption으로 프로젝트 소개: 5분 이내 분량
   - 발표시 필요한 video clip는 ppt에 반드시 포함
   - pdf에 영상 연결이 어려운 경우 별도 제출
-- 이름 규칙을 반드시 지켜주세요 
 
 ---
 
